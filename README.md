@@ -4,7 +4,7 @@
 
 I am an SSI-certified *kikisake-shi* (sake sommelier) studying statistics at Rice University. Beginners often ask for something dry, sweet, or easy to drink. This project tests whether regional origin provides a useful starting point for those choices, using brand-level flavor profiles from [Sakenowa](https://sakenowa.com).
 
-[Read the report](Sakenowa_Regional_Dryness.pdf) · [Methods](docs/METHODS.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [中文上传说明](docs/UPLOAD_ZH.md)
+[Read the report](Sakenowa_Regional_Dryness.pdf) · [Methods](docs/METHODS.md) · [Data dictionary](docs/DATA_DICTIONARY.md)
 
 ## Main findings
 
