@@ -1,7 +1,0 @@
-Archived brewery-level fold memberships used by the Sakenowa analysis.
-Primary seed: 20261110; sensitivity seeds: 20261110 through 20261129.
-Original method: sklearn.model_selection.StratifiedKFold(n_splits=5, shuffle=True, random_state=seed), applied to brewery IDs sorted ascending and stratified by region.
-These memberships preserve the splits used in the original project presentation.
-Historical validation matched the primary fold labels and all 20 split metrics to the earlier presentation outputs within 1e-12; those earlier output files are not repository inputs.
-R uses these memberships directly and computes training-only predictions afresh; no Python is needed to reproduce the report.
-There are 975 breweries per split and 195 breweries per fold. Region counts are balanced across folds to within one brewery.

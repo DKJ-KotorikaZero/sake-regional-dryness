@@ -1,7 +1,0 @@
-Exploratory descriptive check conducted after inspecting the regional results.
-Same 1,419-brand analysis sample; brands receive equal weight.
-Kochi: 22 of 51 Shikoku brands; mean f5 = 0.429199.
-Shikoku mean: 0.355800 including Kochi; 0.300118 for the remaining 29 brands.
-Kanto prefecture means: 0.270685 to 0.307338; overall brand mean: 0.313822.
-Kanto mean: 0.282018; excluding Tochigi (33 brands): 0.284562.
-Kanto means after excluding any one prefecture: 0.279030 to 0.284562.
