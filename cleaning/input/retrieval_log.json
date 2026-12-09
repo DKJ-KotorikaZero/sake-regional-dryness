@@ -1,0 +1,28 @@
+[
+  {
+    "endpoint": "flavor-charts",
+    "retrieved_at_utc": "2026-10-31T06:15:32.736Z",
+    "status": 200,
+    "rows": 1421
+  },
+  {
+    "endpoint": "flavor-tags",
+    "retrieved_at_utc": "2026-10-31T06:15:33.395Z",
+    "status": 200,
+    "bytes": 3240,
+    "keys": [
+      "copyright",
+      "tags"
+    ]
+  },
+  {
+    "endpoint": "brand-flavor-tags",
+    "retrieved_at_utc": "2026-10-31T06:15:33.595Z",
+    "status": 200,
+    "bytes": 152215,
+    "keys": [
+      "copyright",
+      "flavorTags"
+    ]
+  }
+]

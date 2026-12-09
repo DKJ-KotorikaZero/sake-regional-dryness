@@ -1,0 +1,2 @@
+"n_brands","n_breweries","mean_f5","sd_f5","median_f5","min_f5","max_f5","R_squared","adjusted_R_squared","SSE_full","SSE_reduced","multi_brand_breweries","max_brands_per_brewery","max_equal_weight_mean_shift"
+1419,975,0.313822326743342,0.108326558110957,0.308443829169268,0,0.859973437957597,0.044777183381928,0.0400383033561826,15.8946440714376,16.6397240464921,328,7,0.00825300587278471
