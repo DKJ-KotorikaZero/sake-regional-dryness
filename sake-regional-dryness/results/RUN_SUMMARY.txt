@@ -1,0 +1,13 @@
+Sakenowa final report: statistics recomputed from data and frozen brewery folds
+Brands: 1419; breweries: 975; regions: 8
+Mean f5: 0.313822327; SD: 0.108326558
+Classical F(7, 1411) = 9.448895760; p = 1.685997846e-11
+Approximate CR1 F(7, 974) = 9.395165469; p = 2.615251761e-11
+R-squared: 0.044777183; adjusted R-squared: 0.040038303
+Primary grouped CV RMSE: baseline 0.108371132715; regional 0.106736090316
+Primary relative RMSE reduction: 1.508743480%
+20-split reduction: min 1.302221286%; mean 1.515292542%; max 1.835059029%
+Largest equal-brewery mean shift: 0.008253006
+Validation losses are brand-weighted. Entire breweries are held out together.
+Split sensitivity is not a confidence interval. CR1 intervals are approximate and pointwise.
+All numerical verification checks passed.

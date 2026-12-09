@@ -1,0 +1,441 @@
+% Compile with XeLaTeX twice, or run Rscript scripts/build_report.R.
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=HaranoAjiMincho-Bold.otf,
+  ItalicFont=HaranoAjiMincho-Regular.otf,
+  BoldItalicFont=HaranoAjiMincho-Bold.otf]{HaranoAjiMincho-Regular.otf}
+\setCJKmonofont{HaranoAjiMincho-Regular.otf}
+% Prefer a locally installed Times family; TeX Live supplies the fallback.
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+  \setsansfont{Times New Roman}
+}{
+  \setmainfont[BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+  \setsansfont[BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+}
+\setmonofont[BoldFont=texgyrecursor-bold.otf,
+  ItalicFont=texgyrecursor-italic.otf,
+  BoldItalicFont=texgyrecursor-bolditalic.otf]{texgyrecursor-regular.otf}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\usepackage{amsmath,booktabs,tabularx,graphicx}
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage{titlesec,indentfirst}
+\usepackage[labelfont=bf]{caption}
+\DeclareCaptionFont{reportcaption}{\fontsize{11bp}{14bp}\selectfont}
+\captionsetup{font=reportcaption}
+\newcommand{\tabletext}{\fontsize{11bp}{14bp}\selectfont}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\usepackage{float,placeins}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\usepackage{fancyhdr}
+% bp is the PDF/Word point, so body text is exactly 12 pt in the exported PDF.
+% 18 pt baseline spacing gives 1.5-line spacing relative to the 12 pt body.
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{12bp}{18bp}}
+\makeatother
+\AtBeginDocument{\normalsize}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+\titleformat{\section}{\fontsize{14bp}{18bp}\selectfont\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18bp}{8bp}
+\titlespacing*{\subsection}{0pt}{12bp}{6bp}
+% Give the abstract a compact, inset layout distinct from the main text.
+\renewenvironment{abstract}{%
+  \par\begingroup
+  \begin{center}{\fontsize{12bp}{16bp}\selectfont\bfseries Abstract}\end{center}
+  \begin{list}{}{%
+    \setlength{\leftmargin}{0.25in}\setlength{\rightmargin}{0.25in}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{0pt}\setlength{\itemsep}{0pt}%
+    \setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}}
+  \item\relax\fontsize{11bp}{14bp}\selectfont\setlength{\parindent}{0pt}\looseness=-1
+}{\par\end{list}\endgroup\vspace{8bp}}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Regional patterns in sake dryness}
+\fancyhead[R]{\small Daokang Jiang}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+\title{\fontsize{16bp}{20bp}\selectfont\bfseries Regional Patterns in Sake Dryness\\[6pt]
+{\fontsize{12bp}{18bp}\selectfont\mdseries An Analysis of Sakenowa Brand Profiles}}
+\author{\normalsize Daokang Jiang\\\normalsize Rice University}
+\date{\normalsize December 8, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+This study examines regional differences in sake dryness using Sakenowa flavor profiles. The analysis includes 1,419 brands with complete flavor profiles from 975 breweries across eight Japanese regions. A regional mean regression finds differences in average dryness ($p<0.001$), with region explaining 4.5\% of the variation among brands. In five-fold cross-validation that holds out entire breweries, regional predictions reduce RMSE by 1.5\% relative to an overall-mean baseline. The reduction ranges from 1.3\% to 1.8\% across 20 splits. Most variation remains within regions, so origin alone offers limited help in predicting an unfamiliar brand's dryness.
+\end{abstract}
+
+\section{Introduction}
+I began as someone who enjoyed sweet Chinese rice wine and gradually became an SSI-certified \textit{kikisake-shi} (sake sommelier). The process involved many disappointing choices. Early on, I assumed that a higher price meant a better bottle for me. I once bought an expensive sake matured in snow, only to find its alcohol sensation overwhelming and its taste far from what I wanted. My first reaction was that it was poor value; with more tasting and study, I came to appreciate it. I also learned that the mature, cheese-like notes of an aged sake could be characteristic of its style while feeling unwelcoming to someone looking for a refreshing, easy-drinking sake such as Dassai. These experiences made me interested in helping beginners find a bottle they enjoy, before a disappointing first encounter puts them off sake altogether.
+
+As a kikisake-shi, I hope to encourage people to explore more sake; as an enthusiast, I want to make that exploration less confusing. I would like drinkers to choose with a clearer sense of their preferences instead of relying on price or a sales pitch. Regional origin is another simple clue available when choosing an unfamiliar bottle. This project asks how much that clue actually tells us: \textit{Do regional differences in Sakenowa dryness scores provide useful information about an unfamiliar brand?}
+
+I chose dryness because beginners can express it without a specialist tasting vocabulary. Requests such as ``something dry,'' ``not too sweet,'' or ``something sweet and easy to drink'' give a practical starting point for a recommendation. The analysis compares average dryness across eight regions and tests whether region improves predictions for brands from breweries excluded from model fitting. A one-way ANOVA measures regional differences, and cross-validation compares regional predictions with an overall-mean baseline.
+
+\section{Data and sample construction}
+\subsection{Source and measurement}
+The data come from \textbf{Sakenowa (\url{https://sakenowa.com})}, whose public API provides brand-level flavor scores derived from user comments. Brand records link to breweries, which in turn link to geographic areas, primarily prefectures \cite{sakenowa}. The flavor data were downloaded on October 31, 2026.
+
+Each observation represents a \textit{brand}. A brewery can supply several brands, and each brand may cover several products and production batches. The response is \texttt{f5}, Sakenowa's relative dryness score derived from users' descriptions. Higher values indicate greater prominence of dryness within the six-coordinate profile.
+
+On sake labels, drinkers often encounter \textit{nihonshudo} (日本酒度), or sake meter value (SMV), written as a positive or negative number. It is a density-based index affected by both dissolved sugar and alcohol. Negative values tend to suggest sweeter sake and positive values drier sake; acidity also changes how sweet the sake tastes \cite{sakeguide}. This distinction matters to me as a drinker. AKABU Junmai (赤武 純米), which I often drink, is listed with an SMV of $+1$ by Yamatoya Shuho \cite{akabu}. That near-zero value would lead me to expect a fairly neutral sweetness--dryness balance. To me, however, it tastes distinctly sweet and refreshing, with a sweet-sour rice character reminiscent of Chinese \textit{laozao}, or fermented sweet rice. This contrast motivates my focus on perceived dryness. The present analysis uses Sakenowa's \texttt{f5}, which summarizes dryness in drinkers' descriptions; adding SMV and acidity is a next step discussed in Section~5.2.
+
+Table~\ref{tab:flavors} gives the platform's original labels and the English terms used here. I interpret them using the tasting vocabulary I learned through SSI: 華やか and 穏やか describe aromatic expression, while 重厚 and 軽快 describe body and lightness; 芳醇 conveys richness and mellowness.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Sakenowa flavor coordinates. English descriptions are the author's renderings of the platform's Japanese labels.}
+\label{tab:flavors}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Coordinate & Japanese label & English description \\
+\midrule
+\texttt{f1} & 華やか & Aromatic \\
+\texttt{f2} & 芳醇 & Rich and mellow \\
+\texttt{f3} & 重厚 & Full-bodied \\
+\texttt{f4} & 穏やか & Restrained \\
+\texttt{f5} & ドライ & Dry \\
+\texttt{f6} & 軽快 & Light and brisk \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SSI's four types are \textit{kun-shu} (薫酒, aromatic), \textit{so-shu} (爽酒, light and smooth), \textit{jun-shu} (醇酒, rich), and \textit{juku-shu} (熟酒, aged) \cite{ssi}. Their familiar arrangement emphasizes aromatic expression and lightness or richness of flavor \cite{jssfour}. The aroma and body descriptors above provide a useful connection to that framework. Sweetness--dryness is a separate question, which makes \texttt{f5} worth examining in its own right. Region is the predictor used in the model, and brewery ID defines the groups used for inference and validation.
+
+\subsection{Cleaning and coverage}
+The source table contains 3,306 distinct brand IDs. Text fields were trimmed, empty entries were treated as missing, and the October 31 flavor data were joined by brand ID. This produced 1,421 complete six-coordinate profiles. All had finite scores in $[0,1]$ and passed the scaling check described below. Two profiles had area code 0, labeled ``Other.'' Restricting the sample to the 47 Japanese prefecture codes left 1,419 brands from 975 breweries (Table~\ref{tab:selection}). Each brewery belonged to one region.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Construction of the analysis sample. Exclusions are sequential.}
+\label{tab:selection}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Stage & Retained & Excluded at stage \\
+\midrule
+Source table with unique brand IDs & 3,306 & 0 \\
+Complete six-coordinate flavor profile & 1,421 & 1,885 \\
+Finite values, valid range, and scaling check & 1,421 & 0 \\
+Assigned to a Japanese prefecture code & 1,419 & 2 \\
+Valid brewery ID & 1,419 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Complete profiles are available for 43.0\% of the source table. Coverage ranges from 36.2\% in Shikoku to 46.4\% in Chugoku (Table~\ref{tab:regions}). The analysis uses these observed profiles without imputing missing scores.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Regional coverage and observed dryness. Coverage is the percentage of source-table brands in each region with a complete profile.}
+\label{tab:regions}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Region & Brands & Breweries & Coverage & Mean $f5$ & SD \\
+\midrule
+Hokkaido & 23 & 14 & 41.1\% & 0.3695 & 0.0662 \\
+Tohoku & 297 & 180 & 45.0\% & 0.3338 & 0.1268 \\
+Kanto & 180 & 121 & 45.9\% & 0.2820 & 0.0903 \\
+Chubu & 403 & 284 & 45.8\% & 0.3283 & 0.1022 \\
+Kinki & 235 & 164 & 38.0\% & 0.2902 & 0.0959 \\
+Chugoku & 130 & 97 & 46.4\% & 0.3002 & 0.1031 \\
+Shikoku & 51 & 42 & 36.2\% & 0.3558 & 0.1401 \\
+Kyushu and Okinawa & 100 & 73 & 40.5\% & 0.2928 & 0.0942 \\
+\midrule
+Analysis sample & 1,419 & 975 & --- & 0.3138 & 0.1083 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Choice of predictor}
+The other five flavor coordinates were initially considered as predictors of dryness. In the complete profiles, the nonnegative coordinates satisfy
+\begin{equation}
+\sum_{j=1}^{6} f_{ij}^{\,2}\approx1,
+\qquad
+f_{i5}\approx\sqrt{1-\sum_{j\ne5}f_{ij}^{\,2}}.
+\label{eq:identity}
+\end{equation}
+The largest deviation of the squared norm from one is about $2\times10^{-15}$. The other five coordinates therefore recover $f5$ almost exactly through this identity. The model uses region, which provides information separate from the flavor scores.
+
+This constraint also changes how I read a flavor profile. A larger combined squared value for the other five coordinates leaves a smaller value for $f5$. Within the recorded profile, $f5$ describes the relative prominence of dryness. An aromatic daiginjo may still taste dry even when its dryness coordinate is modest.
+
+My experience with Dassai Junmai Daiginjo 45 and 39 also makes me attentive to the difference between aroma and taste. Their fruity impression can suggest sweetness and easy drinking. When I concentrate on the taste itself, I sometimes notice a slight bitterness. In an experiment with model sake, adding the aroma compound isoamyl acetate increased perceived sweetness \cite{aroma}. Sensory interactions such as this and the normalization of the recorded scores are two reasons to examine how a dryness description is formed.
+
+\section{Statistical methods}
+\subsection{Regional mean regression}
+Let $Y_i$ denote brand $i$'s dryness score and $R_i$ its region. With Kanto as the reference group, the model is
+\begin{equation}
+Y_i=\beta_0+\sum_{r\ne\mathrm{Kanto}}\gamma_r\,\mathbf{1}(R_i=r)+\varepsilon_i.
+\label{eq:model}
+\end{equation}
+The intercept estimates the Kanto mean, and each $\gamma_r$ is the difference between region $r$ and Kanto. Fitting this model by ordinary least squares gives every brand its region's sample mean as its fitted value. The model is equivalent to a one-way ANOVA with eight groups.
+
+The hypothesis test is
+\[
+H_0:\gamma_r=0\text{ for all seven nonreference regions},
+\qquad H_A:\text{at least one }\gamma_r\ne0.
+\]
+At a significance level of 0.05, the classical partial $F$-test compares Equation~\ref{eq:model} with an intercept-only model on the same 1,419 observations.
+
+\subsection{Dependence and model checks}
+Of the 975 breweries, 328 contribute multiple brands, with at most seven brands per brewery. Brands from the same brewery may share production characteristics. To account for this grouping, the main test uses a brewery-clustered CR1 covariance matrix, allowing unequal variances and dependence within breweries \cite{cameron,sandwich}. It treats different breweries as independent. The joint Wald test uses an approximate $F_{7,974}$ reference distribution, and pointwise 95\% intervals use $t_{974}$. Appendix~\ref{app:inference} gives the covariance formula.
+
+A residual Q--Q plot and regional standard deviations assess departures from normality and equal variance. To examine the effect of breweries contributing different numbers of brands, I also averaged scores within each brewery before calculating regional means. This comparison gives each brewery equal weight, whereas the main model weights brands equally.
+
+\subsection{Validation on held-out breweries}
+Five-fold cross-validation assigns entire breweries to folds, with stratification by region. Each fold contains 195 breweries. Two prediction rules are fitted to the other four folds: the overall training mean and a separate training mean for each region. Both predict the same held-out brands.
+
+Performance is measured by pooled brand-level root mean squared error,
+\[
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(Y_i-\widehat Y_i^{\,\mathrm{held\ out}})^2},
+\]
+and mean absolute error (MAE). Both measures give each brand equal weight. The relative RMSE reduction is $100(1-\mathrm{RMSE}_{\mathrm{region}}/\mathrm{RMSE}_{\mathrm{baseline}})$. The analysis is repeated across 20 brewery-grouped splits to assess sensitivity to the fold assignments.
+
+\section{Results}
+\subsection{Regional patterns and effect size}
+Dryness has an overall mean of 0.314 and standard deviation of 0.108, with scores ranging from 0 to 0.86. Hokkaido has the highest sample mean, about 0.37, and Kanto the lowest, about 0.28. Hokkaido contributes 23 brands from 14 breweries.
+
+The regional distributions also overlap substantially (Figure~\ref{fig:regions}). A brand from a region with a lower mean can have a higher dryness score than a brand from a region with a higher mean.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig01_regional_distributions.pdf}
+\caption{Dryness by region. Boxes show medians and interquartile ranges; whiskers extend to observations within 1.5 interquartile ranges. More distant observations are plotted separately, and gold diamonds mark regional means. Data from Sakenowa.}
+\label{fig:regions}
+\end{figure}
+
+Both overall tests reject equal regional means (Table~\ref{tab:tests}). Region explains about 4.5\% of the variation in scores ($R^2\approx0.045$; adjusted $R^2\approx0.040$), leaving most of the variation within regions.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Overall tests of equal regional means.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+Test & Statistic & Degrees of freedom & $p$-value \\
+\midrule
+Classical partial $F$ & 9.4489 & $(7,1411)$ & $1.686\times10^{-11}$ \\
+Brewery-clustered Wald $F$ & 9.3952 & $(7,974)$ & $2.615\times10^{-11}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The regional contrasts compare each region's mean with Kanto's. For example, Tohoku's mean is about 0.052 higher than Kanto's, with a pointwise 95\% interval of $[0.028,0.075]$ using brewery-clustered standard errors. Appendix~\ref{app:contrasts} reports all regional contrasts.
+
+\subsection{Diagnostics and weighting sensitivity}
+The residual Q--Q plot follows its reference line near the center and departs in the tails, especially the upper tail (Figure~\ref{fig:diagnostics}). Regional standard deviations range from about 0.066 in Hokkaido to 0.140 in Shikoku. These patterns suggest departures from the normality and equal-variance assumptions of the classical $F$-test. I therefore interpret the classical result alongside the brewery-clustered test, which allows unequal variances and within-brewery dependence and also rejects equal regional means ($p<0.001$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig02_model_diagnostics.pdf}
+\caption{Model diagnostics. Left: residual Q--Q plot, with a reference line through the first and third quartiles. Right: within-region standard deviations of dryness.}
+\label{fig:diagnostics}
+\end{figure}
+
+Giving each brewery equal weight changes the regional means by at most about 0.008, with the largest change in Hokkaido. Regional averages are therefore similar under the two weighting choices.
+
+\subsection{Predictive performance}
+Using regional means reduces held-out RMSE from about 0.108 to 0.107, a relative reduction of 1.5\% (Table~\ref{tab:cv}). MAE also decreases slightly.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Five-fold prediction performance with entire breweries held out. Percentage changes are calculated from unrounded values.}
+\label{tab:cv}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Prediction rule & RMSE & MAE \\
+\midrule
+Overall training mean & 0.1084 & 0.0816 \\
+Regional training means & 0.1067 & 0.0805 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across 20 splits, the relative RMSE reduction ranges from 1.3\% to 1.8\%, with an average of 1.5\% (Figure~\ref{fig:cv}). The regional model improves predictions in every split, but the size of the improvement remains small.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig03_prediction_validation.pdf}
+\caption{Prediction error and sensitivity to fold assignments. Left: RMSE for the primary five-fold split. Right: relative RMSE reduction across 20 brewery-grouped splits; the dashed line marks the average of 1.5\%.}
+\label{fig:cv}
+\end{figure}
+
+\FloatBarrier
+\section{Discussion and conclusion}
+The regional mean model explains 4.5\% of variation among brands and reduces prediction error by about 1.5\%. These results give some support to using origin as an initial clue. For recommending a particular bottle, the much larger variation within regions matters more.
+
+Shikoku's relatively high mean brings Kochi's reputation for dry sake to mind. The Kochi Sake Brewers Association describes Tosa sake in terms of clean acidity, dryness, and a crisp finish \cite{kochi}. After seeing the regional results, I made an exploratory descriptive check using prefecture codes in the same 1,419-brand sample. Kochi (code 39) contributes 22 of Shikoku's 51 brands, with a mean $f5$ of 0.429. The other 29 brands average 0.300; including Kochi brings the regional mean to 0.356. Kochi therefore contributes substantially to Shikoku's high mean in this sample. These scores leave open how much Kochi's higher mean reflects sensory dryness and how much it reflects reputation shaping reviewers' wording (Section~\ref{sec:limitations}).
+
+In Kanto, prefecture means range from 0.271 in Tochigi (33 brands) to 0.307 in Kanagawa (19 brands). All seven lie below the overall brand mean of 0.314. Removing Tochigi produces the largest increase in Kanto's mean, from 0.282 to 0.285, which remains below the other seven regional means. Removing any single Kanto prefecture gives a mean between 0.279 and 0.285. The low regional average is thus spread across its constituent prefectures.
+
+Hokkaido's highest sample mean should be interpreted cautiously because it is based on only 23 brands. Explaining these patterns in terms of brewing water, climate, rice varieties, \textit{toji} traditions, and local food preferences would require additional production and context data.
+
+\subsection{Limitations}
+\label{sec:limitations}
+More than half of the source-table brands lack complete profiles, so the results describe the brands represented by the available measurements. The regional model estimates associations in this snapshot; identifying the effects of geography would require information on brewing practices and product composition.
+
+In tasting conversations, 辛口 (\textit{karakuchi}) or ドライ (dry) may describe little sweetness or a clean finish, キレ (\textit{kire}). A label's SMV or a description such as 淡麗辛口 (\textit{tanrei karakuchi}, light and dry) may also shape that language. These different uses add noise to a score extracted from comments. If reputations for dry sake make reviewers more likely to use dryness terms for sake from Kochi or Niigata, regional expectations could enter $f5$ through the comments and amplify the observed differences between regions. Serving temperature adds another source of variation: chilled and warmed servings of the same sake can give different impressions \cite{ssi}. The flavor data used here contain no serving-temperature field, so these experiences are pooled.
+
+Brand aggregation pools products as well. One brand may encompass honjozo and junmai daiginjo, alongside releases such as unpasteurized \textit{namazake} (生酒) and autumn \textit{hiyaoroshi} (ひやおろし). Their profiles can differ substantially. The normalization described in Section~2.3 further makes $f5$ sensitive to the prominence of the other characteristics.
+
+Hokkaido's mean rests on 14 breweries, making its ranking and interval estimates less stable than those for the larger groups. The individual contrast intervals are unadjusted for multiple comparisons.
+
+\subsection{Further work}
+My first priorities for a product-level model would be SMV, acidity, and aroma descriptors collected independently of Sakenowa's normalized scores. The gap between AKABU's listed SMV and my tasting impression motivates examining SMV together with acidity, which changes the balance of sweetness. My experience with Dassai, alongside the aroma experiment discussed in Section~2.3, makes aroma another priority. I would also record amino acid value (アミノ酸度), alcohol content, rice-polishing ratio, special designation (特定名称), yeast strain, rice variety, and starter method---\textit{kimoto} (生酛), \textit{yamahai} (山廃), or \textit{sokujo} (速醸). A multiple regression could compare their contribution while continuing to hold out entire breweries during evaluation.
+
+For recommendations, I would also ask the questions I use when helping someone choose sake: what food it will accompany, whether it will be served chilled or warm, and how much aroma the drinker enjoys. Recording those answers and the drinker's response to a suggested bottle would move the project toward matching sake to a person's preferences.
+
+This project has made me more careful about how I use regional descriptions as a kikisake-shi. When recommending sake, I will use origin as a starting point, then ask about food, serving temperature, and aroma preferences to choose a specific bottle.
+
+\section{Use of generative AI}
+Generative AI was used during the preparation of this report. The content was reviewed and revised throughout the writing process. The author is responsible for the final analysis and conclusions.
+
+\clearpage
+\begingroup
+\fontsize{11bp}{14bp}\selectfont
+\begin{thebibliography}{99}
+\bibitem{sakenowa}
+Sakenowa. \textit{Sakenowa Data: Public API Documentation and Data Attribution}.
+\url{https://muro.sakenowa.com/sakenowa-data/}.
+Accessed November 24, 2026. Data downloaded October 31, 2026.
+
+\bibitem{sakeguide}
+Japan Sake and Shochu Makers Association and National Research Institute of Brewing (2011).
+\textit{A Comprehensive Guide to Japanese Sake}, p.~31.
+\url{https://www.nrib.go.jp/English/sake/pdf/guidesse01.pdf}.
+
+\bibitem{akabu}
+Yamatoya Shuho. \textit{AKABU Junmai, 720 ml: Product specifications} [in Japanese].
+\url{https://www.yamatoya-e.com/SHOP/akabu001b.html}.
+Accessed December 8, 2026.
+
+\bibitem{ssi}
+Sake Service Institute. \textit{Four types of sake by aroma and flavor} [in Japanese].
+\url{https://ssi-w.com/4types/}. Accessed December 5, 2026.
+
+\bibitem{jssfour}
+Japan Sake and Shochu Makers Association. \textit{Sake flavor and aroma} [in Japanese].
+\url{https://japansake.or.jp/sake/enjoy-sake/flavor-and-aroma-of-sake/}.
+Accessed December 5, 2026.
+
+\bibitem{aroma}
+Yoshizawa, K., Suzuki, D., Shindo, H., Kakuta, K., and Koizumi, T. (1997).
+Effects of addition of flavor components in sake on sake flavor and taste.
+\textit{Journal of the Brewing Society of Japan}, 92(3), 217--223.
+\url{https://doi.org/10.6013/jbrewsocjapan1988.92.217}.
+
+\bibitem{cameron}
+Cameron, A. C., and Miller, D. L. (2015).
+A practitioner's guide to cluster-robust inference.
+\textit{Journal of Human Resources}, 50(2), 317--372.
+\url{https://doi.org/10.3368/jhr.50.2.317}.
+
+\bibitem{sandwich}
+Zeileis, A., K\"oll, S., and Graham, N. (2020).
+Various versatile variances: An object-oriented implementation of clustered covariances in R.
+\textit{Journal of Statistical Software}, 95(1), 1--36.
+\url{https://doi.org/10.18637/jss.v095.i01}.
+
+\bibitem{kochi}
+Kochi Sake Brewers Association. \textit{Tosa Nakama}.
+\url{https://tosa-sake.jp/nakama/}. Accessed December 5, 2026.
+
+\bibitem{niigata}
+Niigata Sake Brewers Association. \textit{Finding your own sake} [in Japanese].
+\url{https://www.niigata-sake.or.jp/interview/story.html}.
+Accessed December 5, 2026.
+
+\bibitem{fushimi}
+Gekkeikan. \textit{Onnazake, otokozake, and brewing water} [in Japanese].
+\url{https://www.gekkeikan.co.jp/enjoy/kyotofushimi/water/water04/}.
+Accessed December 5, 2026.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\fontsize{11bp}{14bp}\selectfont
+\section{Regional mapping and estimated contrasts}
+\label{app:contrasts}
+Table~\ref{tab:map} gives the prefecture-code mapping used in the analysis. Niigata belongs to Chubu, Mie to Kinki, and Kyushu and Okinawa form one group.
+
+These eight regions are broad geographic groups of prefectures. I used this standard mapping before examining the dryness results because its boundaries are transparent and its groups retain more brands than a finer division into brewing districts. The groups encompass several brewing traditions. Chubu combines Niigata, known for 淡麗辛口, with other Hokuriku, Tokai, and inland prefectures; even Niigata contains diverse local styles \cite{niigata}. Kinki combines Nada, associated with Miyamizu (宮水) and the historical term \textit{otokozake} (男酒), with Fushimi, historically called \textit{onnazake} (女酒) \cite{fushimi}. Averaging across these local styles can hide differences at the brewing-district level. A finer geographic model would help determine how much detail is lost in the eight-region grouping.
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Regional grouping.}
+\label{tab:map}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Region & Prefecture codes & Region & Prefecture codes \\
+\midrule
+Hokkaido & 1 & Kinki & 24--30 \\
+Tohoku & 2--7 & Chugoku & 31--35 \\
+Kanto & 8--14 & Shikoku & 36--39 \\
+Chubu & 15--23 & Kyushu and Okinawa & 40--47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\tabletext
+\caption{Regression estimates and pointwise brewery-clustered 95\% intervals. Contrasts are relative to Kanto and calculated from unrounded regional means.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Term & Estimate & Cluster SE & 95\% interval \\
+\midrule
+Intercept (Kanto mean) & 0.2820 & 0.0082 & $[0.2660,\ 0.2980]$ \\
+Hokkaido & 0.0874 & 0.0153 & $[0.0573,\ 0.1176]$ \\
+Tohoku & 0.0517 & 0.0119 & $[0.0284,\ 0.0751]$ \\
+Chubu & 0.0462 & 0.0100 & $[0.0266,\ 0.0659]$ \\
+Kinki & 0.0081 & 0.0107 & $[-0.0129,\ 0.0292]$ \\
+Chugoku & 0.0182 & 0.0130 & $[-0.0074,\ 0.0438]$ \\
+Shikoku & 0.0738 & 0.0237 & $[0.0273,\ 0.1202]$ \\
+Kyushu and Okinawa & 0.0108 & 0.0131 & $[-0.0150,\ 0.0365]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\clearpage
+\section{Brewery-clustered inference}
+\label{app:inference}
+With $n=1419$, $k=8$, and $G=975$, let $X_g$ and $\widehat\varepsilon_g$ denote the design matrix rows and residuals for brewery $g$. The CR1 covariance estimate is
+\[
+\widehat V_{\mathrm{CR1}}=
+\frac{G}{G-1}\frac{n-1}{n-k}
+(X^\top X)^{-1}
+\left(\sum_{g=1}^{G}X_g^\top\widehat\varepsilon_g
+\widehat\varepsilon_g^\top X_g\right)
+(X^\top X)^{-1}.
+\]
+For the vector of seven regional contrasts $\widehat\gamma$ and its covariance submatrix $\widehat V_\gamma$, the joint test uses
+\[
+F_W=\frac{\widehat\gamma^\top\widehat V_\gamma^{-1}\widehat\gamma}{7}.
+\]
+Under $H_0$, the approximate reference distribution is $F_{7,G-1}$.
+
+\end{document}
